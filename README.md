@@ -2,7 +2,6 @@
 amazing
 </div>
 
-View your app in AI Studio: https://ai.studio/apps/44d7e1d1-c3c6-4911-8e9f-d135317b6041
 
 ## Run Locally
 
