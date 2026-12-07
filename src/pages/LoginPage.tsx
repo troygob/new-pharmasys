@@ -3,7 +3,7 @@ import { Moon, Sun } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
 import { api } from "../lib/api";
-import { ALL_ROLES } from "../lib/rbac";
+import { DEMO_ACCOUNTS } from "../lib/demoAccounts";
 import type { UserRole } from "../types/pharmacy";
 
 const ROLE_DESCRIPTIONS: Record<UserRole, string> = {
@@ -15,7 +15,7 @@ const ROLE_DESCRIPTIONS: Record<UserRole, string> = {
 };
 
 export function LoginPage() {
-  const { signIn, signInDemoRole } = useAuth();
+  const { signIn } = useAuth();
   const { resolvedTheme, toggleTheme } = useTheme();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -54,17 +54,16 @@ export function LoginPage() {
     }
   };
 
-  const handleQuickRole = async (role: UserRole) => {
+  const fillDemo = (account: (typeof DEMO_ACCOUNTS)[number]) => {
+    setEmail(account.email);
+    setPassword(account.password);
     setError("");
-    setBusy(true);
-    try {
-      await signInDemoRole(role);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not sign in.");
-    } finally {
-      setBusy(false);
-    }
   };
+
+  // Shown in sandbox mode, or on a live site when VITE_SHOW_DEMO_LOGINS=true.
+  // Turn the flag off before real staff use the system.
+  const showDemoLogins =
+    !api.isLiveSupabase || import.meta.env.VITE_SHOW_DEMO_LOGINS === "true";
 
   return (
     <div className="min-h-screen flex flex-col justify-between bg-[#F6F8F9] dark:bg-[#0B1117] text-slate-900 dark:text-slate-100 px-4 py-6">
@@ -173,30 +172,30 @@ export function LoginPage() {
             </button>
           </form>
 
-          {!api.isLiveSupabase && (
+          {showDemoLogins && (
             <div className="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800">
               <div className="flex items-center justify-between mb-3">
                 <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                  Interactive Role Preview
+                  Quick fill demo accounts
                 </span>
                 <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Local Sandbox
+                  {api.isLiveSupabase ? "Supabase" : "Local Sandbox"}
                 </span>
               </div>
               <div className="grid grid-cols-1 gap-1.5">
-                {ALL_ROLES.map((role) => (
+                {DEMO_ACCOUNTS.map((account) => (
                   <button
-                    key={role}
+                    key={account.role}
                     type="button"
                     disabled={busy}
-                    onClick={() => handleQuickRole(role)}
+                    onClick={() => fillDemo(account)}
                     className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0E151E] hover:border-teal-500/60 hover:bg-teal-50/40 dark:hover:bg-teal-950/30 px-3 py-2 text-left transition-colors"
                   >
                     <span className="text-xs font-medium text-slate-900 dark:text-slate-100 whitespace-nowrap">
-                      {role}
+                      {account.role}
                     </span>
                     <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                      {ROLE_DESCRIPTIONS[role]}
+                      {ROLE_DESCRIPTIONS[account.role]}
                     </span>
                   </button>
                 ))}
